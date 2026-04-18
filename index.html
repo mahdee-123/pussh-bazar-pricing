@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PawMart — Marketplace Pricing Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f0a0e;
+        --surface: #1a1118;
+        --surface2: #221520;
+        --surface3: #2c1c28;
+        --border: rgba(255, 255, 255, 0.07);
+        --border2: rgba(255, 255, 255, 0.13);
+        --text: #f5eff2;
+        --muted: #9a8a94;
+        --accent: #e8527a;
+        --rose: #f07096;
+        --coral: #f0845a;
+        --lavender: #b98ddc;
+        --peach: #f5b48a;
+        --mint: #5ecfaa;
+        --gold: #f0c060;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 2rem 1.5rem 4rem;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+      .header-badge {
+        display: inline-block;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--rose);
+        background: rgba(240, 112, 150, 0.1);
+        border: 1px solid rgba(240, 112, 150, 0.28);
+        padding: 5px 16px;
+        border-radius: 20px;
+        margin-bottom: 1rem;
+      }
+      .header h1 {
+        font-family: "DM Serif Display", serif;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        line-height: 1.15;
+        margin-bottom: 0.5rem;
+      }
+      .header h1 span {
+        color: var(--rose);
+        font-style: italic;
+      }
+      .header p {
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 300;
+      }
+
+      .section-label {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 2.5rem 0;
+      }
+
+      /* Tier cards */
+      .tiers-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin-bottom: 2.5rem;
+      }
+      .tier-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 1.5rem;
+        position: relative;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+      .tier-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--border2);
+      }
+      .tier-card.recommended {
+        border-color: rgba(232, 82, 122, 0.38);
+        background: linear-gradient(145deg, #1a1118, #22101a);
+      }
+      .tier-card.premium {
+        border-color: rgba(240, 192, 96, 0.32);
+        background: linear-gradient(145deg, #1a1118, #1e1a10);
+      }
+      .rec-badge {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--accent);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 4px 14px;
+        border-radius: 20px;
+        white-space: nowrap;
+      }
+      .tier-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 1rem;
+      }
+      .tier-icon.basic {
+        background: rgba(154, 138, 148, 0.15);
+      }
+      .tier-icon.verified {
+        background: rgba(232, 82, 122, 0.12);
+      }
+      .tier-icon.featured {
+        background: rgba(240, 192, 96, 0.12);
+      }
+      .tier-name {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.3rem;
+        margin-bottom: 4px;
+      }
+      .tier-desc {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 1.25rem;
+        font-weight: 300;
+      }
+      .tier-price {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        margin-bottom: 1.25rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .tier-price .amount {
+        font-size: 1.9rem;
+        font-weight: 600;
+      }
+      .tier-price .currency {
+        font-size: 14px;
+        color: var(--muted);
+        align-self: flex-start;
+        margin-top: 6px;
+      }
+      .tier-price .period {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .tier-features {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .tier-features li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+      }
+      .feat-label {
+        color: var(--muted);
+      }
+      .feat-val {
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .feat-val.yes {
+        color: var(--mint);
+      }
+      .feat-val.no {
+        color: #4a3844;
+      }
+      .feat-val.hl {
+        color: var(--rose);
+      }
+
+      /* Sliders */
+      input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 4px;
+        background: var(--surface3);
+        border-radius: 4px;
+        outline: none;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        cursor: pointer;
+        box-shadow: 0 0 0 3px rgba(232, 82, 122, 0.22);
+        transition: box-shadow 0.2s;
+      }
+      input[type="range"]::-webkit-slider-thumb:hover {
+        box-shadow: 0 0 0 7px rgba(232, 82, 122, 0.18);
+      }
+      .seller-range::-webkit-slider-thumb {
+        background: var(--lavender);
+        box-shadow: 0 0 0 3px rgba(185, 141, 220, 0.22);
+      }
+      .seller-range::-webkit-slider-thumb:hover {
+        box-shadow: 0 0 0 7px rgba(185, 141, 220, 0.18);
+      }
+      .range-limits {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      /* Controls */
+      .controls-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+        margin-bottom: 2.5rem;
+      }
+      .control-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.2rem 1.4rem;
+      }
+      .control-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .control-name {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .control-value {
+        font-size: 1.15rem;
+        font-weight: 600;
+        min-width: 80px;
+        text-align: right;
+      }
+
+      /* Seller sliders */
+      .seller-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+        margin-bottom: 2.5rem;
+      }
+      .seller-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.2rem 1.4rem;
+      }
+      .seller-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 14px;
+      }
+      .seller-card-label {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+        max-width: 62%;
+      }
+      .seller-big-num {
+        font-size: 2.2rem;
+        font-weight: 600;
+        color: var(--lavender);
+        line-height: 1;
+      }
+      .seller-unit {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: right;
+        margin-top: 3px;
+      }
+
+      /* Metrics */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 2.5rem;
+      }
+      .metric-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.2rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .metric-card.total {
+        border-color: rgba(232, 82, 122, 0.35);
+        background: linear-gradient(135deg, #201018, #1a1118);
+      }
+      .metric-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        border-radius: 14px 14px 0 0;
+      }
+      .metric-card.m-basic::before {
+        background: var(--muted);
+      }
+      .metric-card.m-verif::before {
+        background: var(--rose);
+      }
+      .metric-card.m-vfee::before {
+        background: var(--lavender);
+      }
+      .metric-card.m-prem::before {
+        background: var(--gold);
+      }
+      .metric-card.m-pcomm::before {
+        background: var(--coral);
+      }
+      .metric-card.total::before {
+        background: linear-gradient(90deg, var(--accent), var(--coral));
+      }
+      .metric-label {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .metric-val {
+        font-size: 1.45rem;
+        font-weight: 600;
+        transition: all 0.25s;
+      }
+      .metric-val.total-val {
+        color: var(--rose);
+        font-size: 1.7rem;
+      }
+      .metric-sub {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+        line-height: 1.4;
+      }
+
+      /* Bars */
+      .breakdown-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.5rem;
+        margin-bottom: 2.5rem;
+      }
+      .breakdown-title {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 1.25rem;
+      }
+      .bar-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .bar-label {
+        font-size: 13px;
+        color: var(--muted);
+        width: 150px;
+        flex-shrink: 0;
+      }
+      .bar-track {
+        flex: 1;
+        height: 10px;
+        background: var(--surface3);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 6px;
+        transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .bar-amount {
+        font-size: 13px;
+        font-weight: 500;
+        width: 90px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .scenario-box {
+        background: rgba(232, 82, 122, 0.07);
+        border: 1px solid rgba(232, 82, 122, 0.2);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        font-size: 13px;
+        color: var(--rose);
+        line-height: 1.7;
+      }
+      .scenario-box strong {
+        color: #fff;
+        font-weight: 500;
+      }
+
+      @keyframes pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .pop {
+        animation: pop 0.22s ease;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--surface3);
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div style="max-width: 900px; margin: 0 auto">
+      <div class="header">
+        <div class="header-badge">Pet Marketplace</div>
+        <h1>Seller Tier &amp; <span>Revenue</span> Dashboard</h1>
+      </div>
+
+      <!-- TIER CARDS -->
+      <div class="section-label">Seller Tiers</div>
+      <div class="tiers-grid">
+        <div class="tier-card">
+          <div class="tier-icon basic">🐾</div>
+          <div class="tier-name">Basic Shop</div>
+          <div class="tier-desc">নতুন seller, unverified — free তে শুরু</div>
+          <div class="tier-price">
+            <span class="currency">৳</span><span class="amount">০</span
+            ><span class="period">/ registration</span>
+          </div>
+          <ul class="tier-features">
+            <li>
+              <span class="feat-label">Commission / sale</span
+              ><span class="feat-val hl" id="t-basic-comm">১২%</span>
+            </li>
+            <li>
+              <span class="feat-label">Max products</span
+              ><span class="feat-val">২০টি</span>
+            </li>
+            <li>
+              <span class="feat-label">Verified badge</span
+              ><span class="feat-val no">নেই</span>
+            </li>
+            <li>
+              <span class="feat-label">Featured listing</span
+              ><span class="feat-val no">নেই</span>
+            </li>
+            <li>
+              <span class="feat-label">Priority support</span
+              ><span class="feat-val no">নেই</span>
+            </li>
+          </ul>
+        </div>
+        <div class="tier-card recommended">
+          <div class="rec-badge">Recommended</div>
+          <div class="tier-icon verified">✓</div>
+          <div class="tier-name">Verified Shop</div>
+          <div class="tier-desc">Trade license যাচাই — lifetime badge</div>
+          <div class="tier-price">
+            <span class="currency">৳</span
+            ><span class="amount" id="t-verif-price">৫০০</span
+            ><span class="period">/ একবার</span>
+          </div>
+          <ul class="tier-features">
+            <li>
+              <span class="feat-label">Commission / sale</span
+              ><span class="feat-val hl" id="t-verif-comm">৮%</span>
+            </li>
+            <li>
+              <span class="feat-label">Max products</span
+              ><span class="feat-val yes">Unlimited</span>
+            </li>
+            <li>
+              <span class="feat-label">Verified badge</span
+              ><span class="feat-val yes">আছে</span>
+            </li>
+            <li>
+              <span class="feat-label">Featured listing</span
+              ><span class="feat-val no">নেই</span>
+            </li>
+            <li>
+              <span class="feat-label">Priority support</span
+              ><span class="feat-val yes">আছে</span>
+            </li>
+          </ul>
+        </div>
+        <div class="tier-card premium">
+          <div class="tier-icon featured">⭐</div>
+          <div class="tier-name">Featured Shop</div>
+          <div class="tier-desc">
+            Feed-এ top placement + ৩টি boosted product
+          </div>
+          <div class="tier-price">
+            <span class="currency">৳</span
+            ><span class="amount" id="t-prem-price">৯০০</span
+            ><span class="period">/ মাস</span>
+          </div>
+          <ul class="tier-features">
+            <li>
+              <span class="feat-label">Commission / sale</span
+              ><span class="feat-val hl" id="t-prem-comm">৬%</span>
+            </li>
+            <li>
+              <span class="feat-label">Max products</span
+              ><span class="feat-val yes">Unlimited</span>
+            </li>
+            <li>
+              <span class="feat-label">Verified badge</span
+              ><span class="feat-val yes">আছে</span>
+            </li>
+            <li>
+              <span class="feat-label">Featured listing</span
+              ><span class="feat-val yes">৩টি product</span>
+            </li>
+            <li>
+              <span class="feat-label">Priority support</span
+              ><span class="feat-val yes">আছে</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- COMMISSION & FEE SLIDERS -->
+      <div class="section-label">Commission ও Fees কাস্টমাইজ করো</div>
+      <div class="controls-grid">
+        <div class="control-card">
+          <div class="control-header">
+            <span class="control-name">Basic commission (%)</span
+            ><span class="control-value" id="v-basic-comm">১২%</span>
+          </div>
+          <input
+            type="range"
+            min="5"
+            max="25"
+            value="12"
+            step="1"
+            oninput="updateComm('basic', this.value)"
+          />
+          <div class="range-limits"><span>৫%</span><span>২৫%</span></div>
+        </div>
+        <div class="control-card">
+          <div class="control-header">
+            <span class="control-name">Verified commission (%)</span
+            ><span class="control-value" id="v-verif-comm">৮%</span>
+          </div>
+          <input
+            type="range"
+            min="3"
+            max="18"
+            value="8"
+            step="1"
+            oninput="updateComm('verif', this.value)"
+          />
+          <div class="range-limits"><span>৩%</span><span>১৮%</span></div>
+        </div>
+        <div class="control-card">
+          <div class="control-header">
+            <span class="control-name">Featured commission (%)</span
+            ><span class="control-value" id="v-prem-comm">৬%</span>
+          </div>
+          <input
+            type="range"
+            min="2"
+            max="15"
+            value="6"
+            step="1"
+            oninput="updateComm('prem', this.value)"
+          />
+          <div class="range-limits"><span>২%</span><span>১৫%</span></div>
+        </div>
+        <div class="control-card">
+          <div class="control-header">
+            <span class="control-name">Verification fee (একবার)</span
+            ><span class="control-value" id="v-verif-fee">৳৫০০</span>
+          </div>
+          <input
+            type="range"
+            min="100"
+            max="3000"
+            value="500"
+            step="100"
+            oninput="updateFee('verif', this.value)"
+          />
+          <div class="range-limits"><span>৳১০০</span><span>৳৩,০০০</span></div>
+        </div>
+        <div class="control-card">
+          <div class="control-header">
+            <span class="control-name">Featured monthly fee</span
+            ><span class="control-value" id="v-prem-fee">৳৯০০</span>
+          </div>
+          <input
+            type="range"
+            min="200"
+            max="5000"
+            value="900"
+            step="100"
+            oninput="updateFee('prem', this.value)"
+          />
+          <div class="range-limits"><span>৳২০০</span><span>৳৫,০০০</span></div>
+        </div>
+        <div class="control-card">
+          <div class="control-header">
+            <span class="control-name">গড় sale / shop / মাস</span
+            ><span class="control-value" id="v-avg-sale">৳৮,০০০</span>
+          </div>
+          <input
+            type="range"
+            min="1000"
+            max="100000"
+            value="8000"
+            step="500"
+            oninput="updateAvg(this.value)"
+          />
+          <div class="range-limits"><span>৳১,০০০</span><span>৳১ লাখ</span></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- SELLER COUNT SLIDERS -->
+      <div class="section-label">মাসিক Active Seller সংখ্যা</div>
+      <div class="seller-grid">
+        <div class="seller-card">
+          <div class="seller-card-top">
+            <div class="seller-card-label">Basic sellers এই মাসে</div>
+            <div style="text-align: right">
+              <div class="seller-big-num" id="c-basic">10</div>
+              <div class="seller-unit">seller</div>
+            </div>
+          </div>
+          <input
+            type="range"
+            class="seller-range"
+            min="0"
+            max="500"
+            value="10"
+            step="1"
+            oninput="updateSeller('basic', this.value)"
+          />
+          <div class="range-limits"><span>০</span><span>৫০০</span></div>
+        </div>
+
+        <div class="seller-card">
+          <div class="seller-card-top">
+            <div class="seller-card-label">
+              New verified sellers (এই মাসে join)
+            </div>
+            <div style="text-align: right">
+              <div class="seller-big-num" id="c-verif-new">8</div>
+              <div class="seller-unit">seller</div>
+            </div>
+          </div>
+          <input
+            type="range"
+            class="seller-range"
+            min="0"
+            max="200"
+            value="8"
+            step="1"
+            oninput="updateSeller('verif-new', this.value)"
+          />
+          <div class="range-limits"><span>০</span><span>২০০</span></div>
+        </div>
+
+        <div class="seller-card">
+          <div class="seller-card-top">
+            <div class="seller-card-label">Total verified active sellers</div>
+            <div style="text-align: right">
+              <div class="seller-big-num" id="c-verif-total">20</div>
+              <div class="seller-unit">seller</div>
+            </div>
+          </div>
+          <input
+            type="range"
+            class="seller-range"
+            min="0"
+            max="1000"
+            value="20"
+            step="1"
+            oninput="updateSeller('verif-total', this.value)"
+          />
+          <div class="range-limits"><span>০</span><span>১,০০০</span></div>
+        </div>
+
+        <div class="seller-card">
+          <div class="seller-card-top">
+            <div class="seller-card-label">Featured (premium) sellers</div>
+            <div style="text-align: right">
+              <div class="seller-big-num" id="c-prem">5</div>
+              <div class="seller-unit">seller</div>
+            </div>
+          </div>
+          <input
+            type="range"
+            class="seller-range"
+            min="0"
+            max="200"
+            value="5"
+            step="1"
+            oninput="updateSeller('prem', this.value)"
+          />
+          <div class="range-limits"><span>০</span><span>২০০</span></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- REVENUE METRICS -->
+      <div class="section-label">মাসিক Revenue Breakdown</div>
+      <div class="metrics-grid">
+        <div class="metric-card m-basic">
+          <div class="metric-label">Basic commission</div>
+          <div class="metric-val" id="m-basic">৳০</div>
+          <div class="metric-sub" id="m-basic-sub">—</div>
+        </div>
+        <div class="metric-card m-verif">
+          <div class="metric-label">Verified commission</div>
+          <div class="metric-val" id="m-verif-comm">৳০</div>
+          <div class="metric-sub" id="m-verif-comm-sub">—</div>
+        </div>
+        <div class="metric-card m-vfee">
+          <div class="metric-label">Verification fees (নতুন)</div>
+          <div class="metric-val" id="m-verif-fee">৳০</div>
+          <div class="metric-sub" id="m-verif-fee-sub">—</div>
+        </div>
+        <div class="metric-card m-prem">
+          <div class="metric-label">Featured monthly fees</div>
+          <div class="metric-val" id="m-prem">৳০</div>
+          <div class="metric-sub" id="m-prem-sub">—</div>
+        </div>
+        <div class="metric-card m-pcomm">
+          <div class="metric-label">Featured commission</div>
+          <div class="metric-val" id="m-prem-comm">৳০</div>
+          <div class="metric-sub" id="m-prem-comm-sub">—</div>
+        </div>
+        <div class="metric-card total">
+          <div class="metric-label">মোট মাসিক আয়</div>
+          <div class="metric-val total-val" id="m-total">৳০</div>
+          <div class="metric-sub" id="m-annual">বার্ষিক: —</div>
+        </div>
+      </div>
+
+      <!-- BARS -->
+      <div class="breakdown-card">
+        <div class="breakdown-title">Revenue source অনুযায়ী ভাগ</div>
+        <div class="bar-row">
+          <div class="bar-label">Basic commission</div>
+          <div class="bar-track">
+            <div
+              class="bar-fill"
+              id="bar-basic"
+              style="background: var(--muted); width: 0%"
+            ></div>
+          </div>
+          <div class="bar-amount" id="bar-basic-amt">৳০</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Verified commission</div>
+          <div class="bar-track">
+            <div
+              class="bar-fill"
+              id="bar-verif"
+              style="background: var(--rose); width: 0%"
+            ></div>
+          </div>
+          <div class="bar-amount" id="bar-verif-amt">৳০</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Verification fees</div>
+          <div class="bar-track">
+            <div
+              class="bar-fill"
+              id="bar-vfee"
+              style="background: var(--lavender); width: 0%"
+            ></div>
+          </div>
+          <div class="bar-amount" id="bar-vfee-amt">৳০</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Featured monthly</div>
+          <div class="bar-track">
+            <div
+              class="bar-fill"
+              id="bar-prem"
+              style="background: var(--gold); width: 0%"
+            ></div>
+          </div>
+          <div class="bar-amount" id="bar-prem-amt">৳০</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Featured commission</div>
+          <div class="bar-track">
+            <div
+              class="bar-fill"
+              id="bar-pcomm"
+              style="background: var(--coral); width: 0%"
+            ></div>
+          </div>
+          <div class="bar-amount" id="bar-pcomm-amt">৳০</div>
+        </div>
+      </div>
+
+      <div class="scenario-box" id="scenario-box">
+        Slider নাড়াও — scenario দেখাবে এখানে।
+      </div>
+    </div>
+    <script>
+      const S = {
+        basicComm: 12,
+        verifComm: 8,
+        premComm: 6,
+        verifFee: 500,
+        premFee: 900,
+        avgSale: 8000,
+        basicCount: 10,
+        verifNewCount: 8,
+        verifTotalCount: 20,
+        premCount: 5,
+      };
+
+      const fmt = (n) =>
+        n >= 100000
+          ? "৳" + (n / 100000).toFixed(2) + " লাখ"
+          : n >= 1000
+            ? "৳" + n.toLocaleString("en-BD")
+            : "৳" + n;
+      const bn = (n) => n.toLocaleString("en-BD");
+      const set = (id, v) => {
+        const e = document.getElementById(id);
+        if (e) e.textContent = v;
+      };
+
+      function pop(id) {
+        const e = document.getElementById(id);
+        if (!e) return;
+        e.classList.remove("pop");
+        void e.offsetWidth;
+        e.classList.add("pop");
+      }
+
+      function updateComm(tier, val) {
+        val = parseInt(val);
+        if (tier === "basic") {
+          S.basicComm = val;
+          set("v-basic-comm", val + "%");
+          set("t-basic-comm", val + "%");
+        }
+        if (tier === "verif") {
+          S.verifComm = val;
+          set("v-verif-comm", val + "%");
+          set("t-verif-comm", val + "%");
+        }
+        if (tier === "prem") {
+          S.premComm = val;
+          set("v-prem-comm", val + "%");
+          set("t-prem-comm", val + "%");
+        }
+        calc();
+      }
+      function updateFee(tier, val) {
+        val = parseInt(val);
+        if (tier === "verif") {
+          S.verifFee = val;
+          set("v-verif-fee", "৳" + bn(val));
+          set("t-verif-price", bn(val));
+        }
+        if (tier === "prem") {
+          S.premFee = val;
+          set("v-prem-fee", "৳" + bn(val));
+          set("t-prem-price", bn(val));
+        }
+        calc();
+      }
+      function updateAvg(val) {
+        S.avgSale = parseInt(val);
+        set("v-avg-sale", fmt(S.avgSale));
+        calc();
+      }
+
+      function updateSeller(key, val) {
+        val = parseInt(val);
+        const ids = {
+          basic: "c-basic",
+          "verif-new": "c-verif-new",
+          "verif-total": "c-verif-total",
+          prem: "c-prem",
+        };
+        set(ids[key], val);
+        pop(ids[key]);
+        if (key === "basic") S.basicCount = val;
+        if (key === "verif-new") S.verifNewCount = val;
+        if (key === "verif-total") S.verifTotalCount = val;
+        if (key === "prem") S.premCount = val;
+        calc();
+      }
+
+      function calc() {
+        const basicRev = Math.round(
+          (S.basicCount * S.avgSale * S.basicComm) / 100,
+        );
+        const verifRev = Math.round(
+          (S.verifTotalCount * S.avgSale * S.verifComm) / 100,
+        );
+        const verifFeeRev = Math.round(S.verifNewCount * S.verifFee);
+        const premMonthly = Math.round(S.premCount * S.premFee);
+        const premComm = Math.round(
+          (S.premCount * S.avgSale * S.premComm) / 100,
+        );
+        const total =
+          basicRev + verifRev + verifFeeRev + premMonthly + premComm;
+        const annual = total * 12;
+
+        set("m-basic", fmt(basicRev));
+        set(
+          "m-basic-sub",
+          S.basicCount +
+            " seller × ৳" +
+            bn(S.avgSale) +
+            " × " +
+            S.basicComm +
+            "%",
+        );
+        set("m-verif-comm", fmt(verifRev));
+        set(
+          "m-verif-comm-sub",
+          S.verifTotalCount +
+            " seller × ৳" +
+            bn(S.avgSale) +
+            " × " +
+            S.verifComm +
+            "%",
+        );
+        set("m-verif-fee", fmt(verifFeeRev));
+        set("m-verif-fee-sub", S.verifNewCount + " নতুন × ৳" + bn(S.verifFee));
+        set("m-prem", fmt(premMonthly));
+        set("m-prem-sub", S.premCount + " seller × ৳" + bn(S.premFee));
+        set("m-prem-comm", fmt(premComm));
+        set(
+          "m-prem-comm-sub",
+          S.premCount +
+            " seller × ৳" +
+            bn(S.avgSale) +
+            " × " +
+            S.premComm +
+            "%",
+        );
+        set("m-total", fmt(total));
+        set("m-annual", "বার্ষিক: " + fmt(annual));
+
+        const vals = [basicRev, verifRev, verifFeeRev, premMonthly, premComm];
+        const mx = Math.max(...vals, 1);
+        ["basic", "verif", "vfee", "prem", "pcomm"].forEach((id, i) => {
+          const b = document.getElementById("bar-" + id);
+          if (b) b.style.width = Math.round((vals[i] / mx) * 100) + "%";
+          set(
+            [
+              "bar-basic-amt",
+              "bar-verif-amt",
+              "bar-vfee-amt",
+              "bar-prem-amt",
+              "bar-pcomm-amt",
+            ][i],
+            fmt(vals[i]),
+          );
+        });
+
+        let msg =
+          total === 0
+            ? "Slider নাড়াও — revenue দেখাবে।"
+            : total < 10000
+              ? `এই মাসে মোট <strong>${fmt(total)}</strong> আয় হবে। Early stage — verified sellers বাড়াও। Verification fee কমালে আরো shop আসবে।`
+              : total < 50000
+                ? `মাসে <strong>${fmt(total)}</strong> — ভালো শুরু! বার্ষিক দাঁড়াবে <strong>${fmt(annual)}</strong>। Featured tier promote করো।`
+                : `মাসে <strong>${fmt(total)}</strong> — বার্ষিক <strong>${fmt(annual)}</strong>। Platform profitably grow করছে!`;
+        document.getElementById("scenario-box").innerHTML = msg;
+        [
+          "m-total",
+          "m-basic",
+          "m-verif-comm",
+          "m-verif-fee",
+          "m-prem",
+          "m-prem-comm",
+        ].forEach(pop);
+      }
+
+      calc();
+    </script>
+  </body>
+</html>
